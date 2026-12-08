@@ -31,7 +31,8 @@ depends=(
   # Kerja AI & pengembangan: agen, container, GitHub, Node (vendor bridge)
   tmux nodejs npm github-cli podman distrobox docker
   # Akses jarak jauh & berbagi berkas (MacBook/HP), firewall
-  openssh krdp localsend firewalld plasma-firewall
+  openssh krdp firewalld plasma-firewall
+  # LocalSend (iPhone/MacBook) tidak ada di repo resmi: Flatpak org.localsend.localsend_app
 )
 install=kataperla-desktop.install
 source=('kdeglobals' 'kcm-about-distrorc' 'konsolerc' 'kataperla-im.sh' 'sddm-kataperla.conf' 'snapper-root.conf')
