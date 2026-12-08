@@ -118,6 +118,10 @@ jobs:
           gh release view repo >/dev/null 2>&1 || gh release create repo --title "Repo pacman [kataperla]" \
             --notes "Server = https://github.com/${{ github.repository }}/releases/download/repo" --latest=false
           gh release upload repo out/repo/* --clobber
+          # Hapus paket versi lama yang tidak lagi ada di database repo.
+          for a in $(gh release view repo --json assets --jq '.assets[].name'); do
+            [ -e "out/repo/$a" ] || [ "$a" = status.json ] || gh release delete-asset repo "$a" -y
+          done
           d=$(date -u +%F)
           printf '{"ok": true, "tested": "%s", "last_ok": "%s", "run": "%s"}\n' "$d" "$d" \
             "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > status.json
