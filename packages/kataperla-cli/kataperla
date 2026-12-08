@@ -6,7 +6,6 @@ set -uo pipefail
 KP_VERSION="@VERSION@"
 ETC=/etc/kataperla
 STATE=/var/lib/kataperla
-SHARE=/usr/share/kataperla
 
 if [ -t 1 ]; then B=$'\e[1m'; D=$'\e[2m'; R=$'\e[0m'; OK=$'\e[38;2;143;166;126m'; BAD=$'\e[38;2;201;107;96m'; WARN=$'\e[38;2;181;139;100m'
 else B=; D=; R=; OK=; BAD=; WARN=; fi

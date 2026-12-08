@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tes statis Kataperla OS (CI dan mesin Linux mana pun).
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 fail=0; err() { echo "GAGAL: $*"; fail=1; }
 command -v shellcheck >/dev/null || { echo "butuh shellcheck"; exit 1; }
 shellcheck -S warning packages/kataperla-cli/kataperla iso/airootfs/usr/local/bin/kataperla-install scripts/*.sh tests/*.sh || err shellcheck
