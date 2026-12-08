@@ -102,7 +102,10 @@ chmod 750 "$MNT/.snapshots"
 # ------------------------------------------------------------------ paket
 PKGS=(base base-devel linux linux-headers linux-firmware amd-ucode
       grub efibootmgr os-prober sudo nano vim zram-generator
-      kataperla-cli kataperla-theme kataperla-desktop kataperla-hardware)
+      kataperla-cli kataperla-theme kataperla-desktop kataperla-hardware
+      # Pilihan provider eksplisit (tanpa ini pacman memilih jack2 yang bentrok dengan pipewire-jack)
+      mkinitcpio pipewire-jack qt6-multimedia-ffmpeg noto-fonts noto-fonts-emoji
+      tesseract-data-eng tesseract-data-ind tesseract-data-jpn)
 [ "$KP_AI" = 1 ] && PKGS+=(kataperla-ai)
 say "Pasang ${#PKGS[@]} paket inti (dan dependensinya)"
 pacstrap -C "$KP_PACMAN_CONF" -K "$MNT" "${PKGS[@]}"
