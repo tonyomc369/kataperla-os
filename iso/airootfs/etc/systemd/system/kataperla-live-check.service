@@ -1,0 +1,10 @@
+[Unit]
+Description=Kataperla: tanda live ISO siap (untuk uji otomatis)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/kataperla-live-check
+
+[Install]
+WantedBy=multi-user.target

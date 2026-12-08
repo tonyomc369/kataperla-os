@@ -1,0 +1,38 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+# Meta-paket desktop: KDE Plasma (Wayland) + bahasa ID/JP + aplikasi inti + default Kataperla.
+pkgname=kataperla-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Desktop Kataperla OS: KDE Plasma, input Jepang (Mozc), font, audio, jaringan, snapshot"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('MIT')
+depends=(
+  kataperla-cli kataperla-theme
+  # Plasma + aplikasi inti
+  plasma-meta sddm konsole dolphin ark kate spectacle gwenview okular filelight partitionmanager
+  plasma-systemmonitor kdeconnect xdg-desktop-portal-kde
+  # Audio, Bluetooth, jaringan, daya
+  pipewire pipewire-pulse pipewire-alsa pipewire-jack wireplumber
+  bluez bluez-utils networkmanager power-profiles-daemon
+  # Input bahasa (Jepang) dan font palet hidup
+  fcitx5 fcitx5-mozc fcitx5-configtool fcitx5-qt fcitx5-gtk
+  inter-font ttf-jetbrains-mono noto-fonts noto-fonts-cjk noto-fonts-emoji
+  # Snapshot dan pemulihan
+  btrfs-progs snapper snap-pac grub-btrfs inotify-tools
+  # Aplikasi & utilitas
+  firefox flatpak pacman-contrib man-db man-pages bash-completion git curl wget rsync
+  zip unzip p7zip ffmpeg yt-dlp mediainfo restic rclone just uv python-pip
+)
+install=kataperla-desktop.install
+source=('kdeglobals' 'kcm-about-distrorc' 'konsolerc' 'kataperla-im.sh' 'sddm-kataperla.conf' 'snapper-root.conf')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 kdeglobals         "$pkgdir/etc/xdg/kdeglobals"
+  install -Dm644 kcm-about-distrorc "$pkgdir/etc/xdg/kcm-about-distrorc"
+  install -Dm644 konsolerc          "$pkgdir/etc/xdg/konsolerc"
+  install -Dm644 kataperla-im.sh    "$pkgdir/etc/xdg/plasma-workspace/env/kataperla-im.sh"
+  install -Dm644 sddm-kataperla.conf "$pkgdir/etc/sddm.conf.d/10-kataperla.conf"
+  install -Dm644 snapper-root.conf  "$pkgdir/usr/share/kataperla/snapper-root.conf"
+}

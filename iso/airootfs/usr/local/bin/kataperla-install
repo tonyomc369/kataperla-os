@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# kataperla-install — pemasang Kataperla OS (Arch murni) ke satu disk.
+# Tata letak: GPT | ESP 1 GiB (FAT32, /efi) | btrfs (subvolume @ @home @snapshots @var_log @var_cache_pacman)
+# /boot ada di dalam @ supaya snapshot ikut membawa kernel (boot ke snapshot lewat grub-btrfs aman).
+#
+# Interaktif: jalankan tanpa argumen dari live ISO.
+# Tanpa tanya (CI/otomasi): KP_UNATTENDED=1 KP_DISK=/dev/... KP_USER=... KP_PASSWORD=... kataperla-install
+set -Eeuo pipefail
+trap 'echo "GAGAL di baris $LINENO: $BASH_COMMAND" >&2' ERR
+
+KP_UNATTENDED="${KP_UNATTENDED:-0}"
+KP_DISK="${KP_DISK:-}"
+KP_HOSTNAME="${KP_HOSTNAME:-kataperla}"
+KP_USER="${KP_USER:-}"
+KP_PASSWORD="${KP_PASSWORD:-}"
+KP_TZ="${KP_TZ:-Asia/Tokyo}"
+KP_LANG="${KP_LANG:-id_ID.UTF-8}"
+KP_KEYMAP="${KP_KEYMAP:-us}"
+KP_AI="${KP_AI:-0}"
+KP_EXTRA_CMDLINE="${KP_EXTRA_CMDLINE:-}"
+LIVE_CONF=/usr/share/kataperla-iso/pacman.conf
+[ -f "$LIVE_CONF" ] || LIVE_CONF=/etc/pacman.conf
+KP_PACMAN_CONF="${KP_PACMAN_CONF:-$LIVE_CONF}"                # dipakai pacstrap
+KP_REPO_SERVER="${KP_REPO_SERVER:-https://github.com/tonyomc369/kataperla-os/releases/download/repo}"
+KP_REMOVABLE="${KP_REMOVABLE:-0}"                              # 1 = GRUB di jalur fallback EFI (tanpa NVRAM)
+MNT="${KP_MNT:-/mnt}"
+
+say() { printf '\e[1m==>\e[0m %s\n' "$*"; }
+die() { printf '\e[31mkataperla-install:\e[0m %s\n' "$*" >&2; exit 1; }
+ask() { # ask VAR "pertanyaan" default
+  local __v="$1" q="$2" def="${3:-}" a
+  if [ "$KP_UNATTENDED" = 1 ]; then printf -v "$__v" '%s' "${!__v:-$def}"; return; fi
+  read -r -p "$q [${!__v:-$def}]: " a
+  printf -v "$__v" '%s' "${a:-${!__v:-$def}}"
+}
+
+[ "$(id -u)" = 0 ] || die "jalankan sebagai root"
+for c in sgdisk mkfs.fat mkfs.btrfs pacstrap genfstab arch-chroot; do command -v "$c" >/dev/null || die "butuh $c"; done
+
+# ------------------------------------------------------------------ pertanyaan
+if [ "$KP_UNATTENDED" != 1 ]; then
+  cat <<'EOF'
+
+  KATAPERLA OS — Practice makes pearls.
+  Pemasang ini MENGHAPUS SELURUH ISI disk yang dipilih.
+
+EOF
+  lsblk -dpno NAME,SIZE,MODEL,TRAN | grep -Ev 'loop|sr[0-9]|zram' || true
+  echo
+fi
+ask KP_DISK "Disk tujuan (mis. /dev/nvme0n1)" ""
+[ -b "$KP_DISK" ] || die "bukan perangkat blok: $KP_DISK"
+[ "$(lsblk -dno TYPE "$KP_DISK")" = disk ] || [ "$(lsblk -dno TYPE "$KP_DISK")" = loop ] || die "berikan disk utuh, bukan partisi"
+if findmnt -rno SOURCE | grep -q "^$KP_DISK"; then die "$KP_DISK sedang dipakai (ter-mount)"; fi
+ask KP_HOSTNAME "Nama komputer" "kataperla"
+ask KP_USER "Nama pengguna (huruf kecil)" ""
+[[ "$KP_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "nama pengguna tidak sah: $KP_USER"
+ask KP_TZ "Zona waktu" "Asia/Tokyo"
+[ -f "/usr/share/zoneinfo/$KP_TZ" ] || die "zona waktu tidak dikenal: $KP_TZ"
+ask KP_LANG "Bahasa sistem (id_ID.UTF-8 / en_US.UTF-8 / ja_JP.UTF-8)" "id_ID.UTF-8"
+ask KP_AI "Pasang paket AI lokal (Ollama + CUDA, ±5 GB)? 1=ya 0=tidak" "0"
+
+if [ "$KP_UNATTENDED" != 1 ]; then
+  echo; lsblk -o NAME,SIZE,MODEL,FSTYPE,MOUNTPOINTS "$KP_DISK"
+  read -r -p "SEMUA DATA di $KP_DISK akan dihapus. Ketik nama disk ($KP_DISK) untuk lanjut: " a
+  [ "$a" = "$KP_DISK" ] || die "dibatalkan"
+fi
+
+part() { # nama partisi ke-N (nvme0n1p1 vs sda1 vs loop0p1)
+  case "$KP_DISK" in *[0-9]) echo "${KP_DISK}p$1";; *) echo "${KP_DISK}$1";; esac
+}
+
+# ------------------------------------------------------------------ disk
+say "Partisi $KP_DISK"
+wipefs -af "$KP_DISK"
+sgdisk -Z "$KP_DISK"
+sgdisk -n1:0:+1G -t1:EF00 -c1:EFI -n2:0:0 -t2:8300 -c2:KATAPERLA "$KP_DISK"
+partprobe "$KP_DISK" 2>/dev/null || true
+udevadm settle 2>/dev/null || true
+ESP=$(part 1); ROOT=$(part 2)
+for _ in 1 2 3 4 5; do [ -b "$ROOT" ] && break; sleep 1; done
+[ -b "$ROOT" ] || die "partisi $ROOT tidak muncul"
+
+say "Format"
+mkfs.fat -F32 -n EFI "$ESP"
+mkfs.btrfs -f -L KATAPERLA "$ROOT"
+
+say "Subvolume btrfs"
+mount "$ROOT" "$MNT"
+for sv in @ @home @snapshots @var_log @var_cache_pacman; do btrfs subvolume create "$MNT/$sv"; done
+umount "$MNT"
+OPTS="noatime,compress=zstd:1"
+mount -o "$OPTS,subvol=@" "$ROOT" "$MNT"
+mkdir -p "$MNT"/{efi,home,.snapshots,var/log,var/cache/pacman/pkg}
+mount -o "$OPTS,subvol=@home"             "$ROOT" "$MNT/home"
+mount -o "$OPTS,subvol=@snapshots"        "$ROOT" "$MNT/.snapshots"
+mount -o "$OPTS,subvol=@var_log"          "$ROOT" "$MNT/var/log"
+mount -o "$OPTS,subvol=@var_cache_pacman" "$ROOT" "$MNT/var/cache/pacman/pkg"
+mount "$ESP" "$MNT/efi"
+chmod 750 "$MNT/.snapshots"
+
+# ------------------------------------------------------------------ paket
+PKGS=(base base-devel linux linux-headers linux-firmware amd-ucode
+      grub efibootmgr os-prober sudo nano vim zram-generator
+      kataperla-cli kataperla-theme kataperla-desktop kataperla-hardware)
+[ "$KP_AI" = 1 ] && PKGS+=(kataperla-ai)
+say "Pasang ${#PKGS[@]} paket inti (dan dependensinya)"
+pacstrap -C "$KP_PACMAN_CONF" -K "$MNT" "${PKGS[@]}"
+
+say "fstab"
+genfstab -U "$MNT" >> "$MNT/etc/fstab"
+
+# ------------------------------------------------------------------ konfigurasi
+say "pacman.conf sistem: multilib + repo [kataperla]"
+cp "$LIVE_CONF" "$MNT/etc/pacman.conf"
+sed -i '/^\[kataperla\]/,/^$/d; /^\[kataperla\]/,$d' "$MNT/etc/pacman.conf"
+grep -q '^\[multilib\]' "$MNT/etc/pacman.conf" || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> "$MNT/etc/pacman.conf"
+printf '\n[kataperla]\nSigLevel = Optional TrustAll\nServer = %s\n' "$KP_REPO_SERVER" >> "$MNT/etc/pacman.conf"
+sed -i 's/^#\?ParallelDownloads.*/ParallelDownloads = 10/; s/^#Color/Color/' "$MNT/etc/pacman.conf"
+
+say "Waktu, bahasa, nama"
+ln -sf "/usr/share/zoneinfo/$KP_TZ" "$MNT/etc/localtime"
+for l in en_US.UTF-8 id_ID.UTF-8 ja_JP.UTF-8; do sed -i "s/^#\s*$l UTF-8/$l UTF-8/" "$MNT/etc/locale.gen"; done
+echo "LANG=$KP_LANG" > "$MNT/etc/locale.conf"
+echo "KEYMAP=$KP_KEYMAP" > "$MNT/etc/vconsole.conf"
+echo "$KP_HOSTNAME" > "$MNT/etc/hostname"
+cat > "$MNT/etc/hosts" <<EOF
+127.0.0.1 localhost
+::1       localhost
+127.0.1.1 $KP_HOSTNAME.localdomain $KP_HOSTNAME
+EOF
+
+say "zram (swap terkompresi di RAM)"
+cat > "$MNT/etc/systemd/zram-generator.conf" <<'EOF'
+[zram0]
+zram-size = ram / 2
+compression-algorithm = zstd
+EOF
+
+say "snapper root"
+install -Dm640 "$MNT/usr/share/kataperla/snapper-root.conf" "$MNT/etc/snapper/configs/root"
+echo 'SNAPPER_CONFIGS="root"' > "$MNT/etc/conf.d/snapper"
+
+say "initramfs (NVIDIA: tanpa hook kms; boot snapshot read-only: grub-btrfs-overlayfs)"
+sed -i -E '/^HOOKS=/ s/ kms//' "$MNT/etc/mkinitcpio.conf"
+# grub-btrfs-overlayfs hanya untuk initramfs berbasis udev (bukan hook systemd).
+if grep -qE '^HOOKS=\(.*\budev\b' "$MNT/etc/mkinitcpio.conf"; then
+  sed -i -E '/^HOOKS=/ s/\)$/ grub-btrfs-overlayfs)/' "$MNT/etc/mkinitcpio.conf"
+fi
+
+say "GRUB"
+CMDLINE="loglevel=3 quiet nvidia_drm.modeset=1 $KP_EXTRA_CMDLINE"
+sed -i "s|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT=\"${CMDLINE% }\"|" "$MNT/etc/default/grub"
+sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Kataperla"/' "$MNT/etc/default/grub"
+if [[ "$KP_EXTRA_CMDLINE" == *ttyS0* ]]; then
+  printf 'GRUB_TERMINAL="console serial"\nGRUB_SERIAL_COMMAND="serial --speed=115200"\n' >> "$MNT/etc/default/grub"
+fi
+
+GRUB_ARGS=(--target=x86_64-efi --efi-directory=/efi --bootloader-id=Kataperla)
+[ "$KP_REMOVABLE" = 1 ] && GRUB_ARGS+=(--removable --no-nvram)
+
+say "Konfigurasi di dalam sistem baru"
+arch-chroot "$MNT" /bin/bash -e <<CHROOT
+locale-gen
+hwclock --systohc || true
+mkinitcpio -P
+grub-install ${GRUB_ARGS[*]}
+grub-mkconfig -o /boot/grub/grub.cfg
+useradd -m -G wheel -s /bin/bash "$KP_USER"
+echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
+chmod 440 /etc/sudoers.d/10-wheel
+systemctl enable NetworkManager sddm bluetooth power-profiles-daemon fstrim.timer \
+  snapper-timeline.timer snapper-cleanup.timer grub-btrfsd kataperla-tune \
+  nvidia-suspend nvidia-hibernate nvidia-resume
+CHROOT
+
+if [ -n "$KP_PASSWORD" ]; then
+  printf '%s:%s\nroot:%s\n' "$KP_USER" "$KP_PASSWORD" "$KP_PASSWORD" | arch-chroot "$MNT" chpasswd
+else
+  say "Kata sandi untuk $KP_USER"; arch-chroot "$MNT" passwd "$KP_USER"
+  say "Kunci akun root (pakai sudo)"; arch-chroot "$MNT" passwd -l root
+fi
+
+say "Snapshot pertama"
+arch-chroot "$MNT" snapper --no-dbus -c root create --description "instal bersih Kataperla" --cleanup-algorithm number || true
+
+sync
+say "Selesai. Lepas USB lalu reboot. Setelah masuk: kataperla doctor"
+[ "${KP_NO_UMOUNT:-0}" = 1 ] || umount -R "$MNT"

@@ -1,0 +1,10 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+# Meta-paket AI lokal: Ollama (CUDA) + Python/uv. Strata/Basalt/Linger menyusul sebagai paket sendiri.
+pkgname=kataperla-ai
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="AI lokal Kataperla OS: Ollama dengan CUDA, Python, uv"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('MIT')
+depends=(ollama ollama-cuda cuda python python-pip uv git-lfs)

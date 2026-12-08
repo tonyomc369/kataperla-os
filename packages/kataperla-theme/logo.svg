@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Kataperla: mutiara di dalam cetakan (型), 9 lapis nacre = 9 domain -->
+  <rect x="16" y="16" width="224" height="224" rx="6" fill="#12110F"/>
+  <rect x="28" y="28" width="200" height="200" rx="2" fill="none" stroke="#D4D0CB" stroke-width="3"/>
+  <circle cx="128" cy="128" r="18" fill="none" stroke="#885B3D" stroke-opacity="0.90" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="26" fill="none" stroke="#885B3D" stroke-opacity="0.82" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="34" fill="none" stroke="#885B3D" stroke-opacity="0.74" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="42" fill="none" stroke="#885B3D" stroke-opacity="0.66" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="50" fill="none" stroke="#885B3D" stroke-opacity="0.58" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="58" fill="none" stroke="#885B3D" stroke-opacity="0.50" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="66" fill="none" stroke="#885B3D" stroke-opacity="0.42" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="74" fill="none" stroke="#885B3D" stroke-opacity="0.34" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="82" fill="none" stroke="#885B3D" stroke-opacity="0.26" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="14" fill="#F5F2ED"/>
+  <circle cx="123" cy="123" r="4" fill="#FFFFFF" fill-opacity="0.85"/>
+</svg>

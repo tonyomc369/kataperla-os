@@ -1,0 +1,13 @@
+# bash completion untuk kataperla
+_kataperla() {
+  local cur prev
+  cur="${COMP_WORDS[COMP_CWORD]}"; prev="${COMP_WORDS[COMP_CWORD-1]}"
+  case "$prev" in
+    kataperla) COMPREPLY=($(compgen -W "info doctor update snapshot rollback tune theme version help" -- "$cur")); return;;
+    tune) COMPREPLY=($(compgen -W "status apply $(ls /etc/kataperla/tune.d 2>/dev/null | sed 's/\.conf$//')" -- "$cur")); return;;
+    theme) COMPREPLY=($(compgen -W "night day" -- "$cur")); return;;
+    rollback) COMPREPLY=($(compgen -W "restore" -- "$cur")); return;;
+    doctor) COMPREPLY=($(compgen -W "--ci" -- "$cur")); return;;
+  esac
+}
+complete -F _kataperla kataperla

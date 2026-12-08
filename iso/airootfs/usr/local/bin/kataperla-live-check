@@ -1,0 +1,7 @@
+#!/bin/sh
+# Tulis penanda ke konsol serial supaya uji QEMU tahu live ISO siap.
+v=$(/usr/bin/kataperla version 2>&1)
+for t in /dev/ttyS0 /dev/console; do
+  [ -w "$t" ] && echo "KATAPERLA-LIVE-OK $v" > "$t"
+done
+exit 0

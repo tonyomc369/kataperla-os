@@ -1,0 +1,4 @@
+post_install() {
+  echo ">> Kataperla desktop terpasang. Layanan diaktifkan oleh installer: sddm, NetworkManager, bluetooth,"
+  echo "   power-profiles-daemon, kataperla-tune, snapper-timeline/cleanup, grub-btrfsd."
+}

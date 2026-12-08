@@ -1,0 +1,27 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+pkgname=kataperla-theme
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Tema Kataperla OS: palet hidup 18 warna (Onyx Night, Bone Day) untuk Plasma dan Konsole"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('CC-BY-SA-4.0')
+makedepends=('python' 'librsvg')
+optdepends=('plasma-workspace: menerapkan tema')
+source=('gen_theme.py' 'palette.json' 'logo.svg')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+build() {
+  python gen_theme.py --out "$srcdir/out"
+  for svg in "$srcdir"/out/usr/share/wallpapers/*/contents/images/3840x2160.svg; do
+    rsvg-convert -w 3840 -h 2160 "$svg" -o "${svg%.svg}.png"
+  done
+}
+
+package() {
+  cp -a "$srcdir/out/." "$pkgdir/"
+  install -Dm644 "$srcdir/logo.svg" "$pkgdir/usr/share/kataperla/logo.svg"
+  install -Dm644 "$srcdir/logo.svg" "$pkgdir/usr/share/pixmaps/kataperla.svg"
+  find "$pkgdir" -type d -exec chmod 755 {} +
+  find "$pkgdir" -type f -exec chmod 644 {} +
+}

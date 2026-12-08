@@ -1,0 +1,3 @@
+# Paket tambahan untuk live ISO (di atas releng archiso).
+kataperla-cli
+pacman-contrib

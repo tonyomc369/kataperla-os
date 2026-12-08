@@ -1,0 +1,29 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+# Meta-paket hardware: AMD Zen 5 + NVIDIA (open kernel module) + kendali kipas/RGB/GPU + alat uji stabil.
+pkgname=kataperla-hardware
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Hardware Kataperla OS: microcode AMD, NVIDIA open, LACT, OpenRGB, sensor, alat uji stabilitas"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('MIT')
+depends=(
+  amd-ucode linux-firmware
+  # NVIDIA (RTX 50: open kernel module wajib) + Vulkan + CUDA runtime untuk AI
+  nvidia-open nvidia-utils nvidia-settings opencl-nvidia
+  vulkan-icd-loader vulkan-tools mesa
+  # Kendali & pantau
+  lm_sensors nvtop btop lact openrgb i2c-tools smartmontools nvme-cli fwupd
+  # Uji stabilitas (P1/P2)
+  stress-ng
+)
+optdepends=('zensmu: Curve Optimizer/PBO dari OS (paket Kataperla fase 2)'
+            'coolercontrol: kurva kipas + pompa AIO')
+install=kataperla-hardware.install
+source=('nvidia-kataperla.conf' 'modules-kataperla.conf')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm644 nvidia-kataperla.conf  "$pkgdir/usr/lib/modprobe.d/nvidia-kataperla.conf"
+  install -Dm644 modules-kataperla.conf "$pkgdir/usr/lib/modules-load.d/kataperla.conf"
+}

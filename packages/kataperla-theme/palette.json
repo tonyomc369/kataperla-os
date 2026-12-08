@@ -1,0 +1,83 @@
+{
+ "versi": "v1.0 (dikunci 6 Des 2026)",
+ "palet": {
+  "A. Onyx — Streetwear": [
+   [
+    "Ink",
+    "#12110F"
+   ],
+   [
+    "Charcoal",
+    "#2C2A28"
+   ],
+   [
+    "Graphite",
+    "#585652"
+   ],
+   [
+    "Concrete",
+    "#9A9792"
+   ],
+   [
+    "Fog",
+    "#D4D0CB"
+   ],
+   [
+    "Bone",
+    "#F5F2ED"
+   ]
+  ],
+  "B. Cognac — Old Money × Japandi": [
+   [
+    "Espresso",
+    "#2E1F16"
+   ],
+   [
+    "Chocolate",
+    "#4E3424"
+   ],
+   [
+    "Cognac",
+    "#885B3D"
+   ],
+   [
+    "Camel",
+    "#B58B64"
+   ],
+   [
+    "Sand",
+    "#D8C1A0"
+   ],
+   [
+    "Cream",
+    "#EEE1CA"
+   ]
+  ],
+  "C. Oxblood — Old Money × Amelia": [
+   [
+    "Oxblood",
+    "#3F141B"
+   ],
+   [
+    "Burgundy",
+    "#64252E"
+   ],
+   [
+    "Rosewood",
+    "#94535B"
+   ],
+   [
+    "Dusty Rose",
+    "#C48C90"
+   ],
+   [
+    "Blush",
+    "#E3C3C1"
+   ],
+   [
+    "Shell",
+    "#F2E0DD"
+   ]
+  ]
+ }
+}

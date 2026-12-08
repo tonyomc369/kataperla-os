@@ -1,0 +1,4 @@
+post_install() {
+  echo ">> Hardware Kataperla terpasang. Untuk LACT: systemctl enable --now lactd"
+  echo "   Profil tuning: kataperla tune senyap | tempa | standar"
+}
