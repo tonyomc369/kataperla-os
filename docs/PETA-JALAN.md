@@ -28,6 +28,7 @@ memakai versi Rust bila sudah matang, versi resmi bila belum (OBS, KDE, LibreOff
 - [ ] `linux-kataperla`: kernel dikompilasi `-march=znver5`, scheduler sched_ext/BORE, HZ 1000, NTSYNC
 - [ ] Paket `zensmu` + `ryzen_smu-dkms` di repo sendiri → `kataperla tune` menulis PBO/Curve Optimizer dari OS
 - [ ] `coolercontrol` + profil kipas per mode; Lian Li (SL-INF, LCD) di host, tanpa container
+- [ ] Paket `kataperla-lcd`: layar kipas **Lian Li SL-INF LCD FLEX** (basis [sgtaziz/lian-li-linux](https://github.com/sgtaziz/lian-li-linux), Rust, MIT; "SL Infinity Flex LCD" belum teruji upstream) + layar ganda **TRYX STAGE 360** (basis [DXVSI/Tryx-Linux-GUI](https://github.com/DXVSI/Tryx-Linux-GUI), GPL-3.0, `391a:1041` sebagian teruji). Tampilan: logo/palet Kataperla, suhu CPU/GPU, status agen. Fitur yang kurang: tangkap protokol USB di Windows (USBPcap + Wireshark, L-Connect 3 / KANALI) saat part datang (Des) → driver Rust → kirim balik ke upstream.
 - [ ] Profil LACT per mode (GPU undervolt/power limit)
 - [ ] `kataperla bench`: uji stabil terpandu (linux-corecycler, y-cruncher, stress-ng) + simpan hasil per core
 
