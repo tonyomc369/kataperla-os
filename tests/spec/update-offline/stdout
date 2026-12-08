@@ -1,0 +1,4 @@
+  ! status uji tidak terbaca (offline?); lanjut tanpa gerbang
+  ! snapper belum aktif: update tanpa snapshot
+(uji) pacman -Syu
+Selesai. Jalankan 'kataperla doctor' untuk cek.

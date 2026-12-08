@@ -1,0 +1,28 @@
+# Prompt Kataperla (palet hidup): Cognac untuk folder, Dusty Rose untuk git, Concrete untuk detail.
+add_newline = true
+format = "$directory$git_branch$git_status$rust$python$cmd_duration$line_break$character"
+
+[directory]
+style = "bold #B58B64"
+truncation_length = 3
+
+[git_branch]
+style = "#C48C90"
+symbol = " "
+
+[git_status]
+style = "#C48C90"
+
+[rust]
+style = "#885B3D"
+
+[python]
+style = "#9A9792"
+
+[cmd_duration]
+style = "#9A9792"
+min_time = 2000
+
+[character]
+success_symbol = "[❯](bold #B58B64)"
+error_symbol = "[❯](bold #94535B)"

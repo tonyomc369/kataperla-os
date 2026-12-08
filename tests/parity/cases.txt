@@ -1,0 +1,36 @@
+# Satu kasus per baris (kata shell). Awalan "pty:" = dijalankan di terminal semu (warna aktif).
+kataperla version
+kataperla --version
+kataperla -V
+kataperla
+kataperla help
+kataperla -h
+kataperla bogus
+kataperla bogus lagi
+kataperla info
+kataperla doctor --ci
+kataperla doctor --ci tambahan
+kataperla tune
+kataperla tune status
+kataperla tune ''
+kataperla tune bogus
+kataperla tune senyap
+kataperla tune tempa
+kataperla tune standar
+kataperla tune apply
+kataperla rollback
+kataperla rollback restore
+kataperla rollback restore abc
+kataperla snapshot
+kataperla snapshot catatan saya
+kataperla theme
+kataperla theme bogus
+DISPLAY=:9 kataperla theme bogus
+pty:kataperla version
+pty:kataperla help
+pty:kataperla tune
+pty:kataperla tune senyap
+pty:kataperla doctor --ci
+pty:kataperla info
+pty:kataperla bogus
+pty:kataperla rollback

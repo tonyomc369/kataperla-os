@@ -1,0 +1,1 @@
+KP_UPDATE_DRY=1 KP_STATUS_URL=file://$PWD/tests/spec/fixtures/status-lulus.json kataperla update

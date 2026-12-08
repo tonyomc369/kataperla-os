@@ -1,0 +1,4 @@
+  ! --paksa: gerbang uji dilewati
+  ! snapper belum aktif: update tanpa snapshot
+(uji) pacman -Syu
+Selesai. Jalankan 'kataperla doctor' untuk cek.

@@ -1,0 +1,4 @@
+  ✓ Arch terbaru lulus uji instal + boot Kataperla (2026-12-08)
+  ! snapper belum aktif: update tanpa snapshot
+(uji) pacman -Syu
+Selesai. Jalankan 'kataperla doctor' untuk cek.

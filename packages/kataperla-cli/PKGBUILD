@@ -1,33 +1,49 @@
 # Maintainer: Kataperla <noreply@kataperla.invalid>
+# CLI `kataperla` ditulis dalam Rust (tanpa dependensi crate; build offline).
 pkgname=kataperla-cli
-pkgver=0.1.0
-pkgrel=2
-pkgdesc="Pintu perintah Kataperla OS: info, doctor, update aman, snapshot, tuning hardware, tema"
-arch=('any')
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Pintu perintah Kataperla OS (Rust): info, doctor, update teruji, snapshot, tuning, AI lokal, tema"
+arch=('x86_64')
 url="https://github.com/tonyomc369/kataperla-os"
 license=('MIT')
-depends=('bash' 'coreutils' 'util-linux' 'pciutils' 'gawk' 'sudo')
+depends=('glibc' 'gcc-libs' 'coreutils' 'util-linux' 'pciutils' 'sudo' 'curl')
+makedepends=('rust')
 optdepends=('snapper: snapshot dan rollback'
             'snap-pac: snapshot otomatis tiap transaksi pacman'
             'pacman-contrib: hitung pembaruan (checkupdates) dan pacdiff'
             'lm_sensors: suhu CPU'
             'power-profiles-daemon: profil daya'
             'nvidia-utils: batas daya GPU'
-            'flatpak: pembaruan aplikasi flatpak')
+            'flatpak: pembaruan aplikasi flatpak'
+            'ollama: mesin AI lokal bawaan')
+options=('!debug' '!lto')
 backup=('etc/kataperla/tune.conf'
+        'etc/kataperla/update.conf'
         'etc/kataperla/tune.d/standar.conf'
         'etc/kataperla/tune.d/senyap.conf'
         'etc/kataperla/tune.d/tempa.conf')
-source=('kataperla' 'kataperla.bash-completion' 'kataperla-tune.service' 'tune.conf'
+source=('kataperla.bash-completion' 'kataperla-tune.service' 'tune.conf' 'update.conf'
         'standar.conf' 'senyap.conf' 'tempa.conf')
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
+build() {
+  cd "$startdir"
+  KATAPERLA_VERSION="$pkgver-$pkgrel" cargo build --release --locked --offline \
+    --target-dir "$srcdir/target"
+}
+
+check() {
+  cd "$startdir"
+  cargo test --release --locked --offline --target-dir "$srcdir/target"
+}
+
 package() {
-  install -Dm755 kataperla "$pkgdir/usr/bin/kataperla"
-  sed -i "s/@VERSION@/$pkgver-$pkgrel/" "$pkgdir/usr/bin/kataperla"
+  install -Dm755 "$srcdir/target/release/kataperla" "$pkgdir/usr/bin/kataperla"
   install -Dm644 kataperla.bash-completion "$pkgdir/usr/share/bash-completion/completions/kataperla"
   install -Dm644 kataperla-tune.service "$pkgdir/usr/lib/systemd/system/kataperla-tune.service"
   install -Dm644 tune.conf "$pkgdir/etc/kataperla/tune.conf"
+  install -Dm644 update.conf "$pkgdir/etc/kataperla/update.conf"
   for p in standar senyap tempa; do
     install -Dm644 "$p.conf" "$pkgdir/etc/kataperla/tune.d/$p.conf"
   done

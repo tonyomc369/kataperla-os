@@ -1,0 +1,9 @@
+# Kasus yang SENGAJA berbeda dari skrip bash v0.1 (kolom 1 = baris kasus persis, kolom 2 = alasan, dipisah TAB).
+# Perilaku barunya diuji di tests/spec/.
+kataperla	bantuan memuat perintah baru (ai, update --paksa)
+kataperla help	bantuan memuat perintah baru (ai, update --paksa)
+kataperla -h	bantuan memuat perintah baru (ai, update --paksa)
+kataperla bogus	bantuan (dicetak saat perintah tak dikenal) memuat perintah baru
+kataperla bogus lagi	bantuan (dicetak saat perintah tak dikenal) memuat perintah baru
+pty:kataperla help	bantuan memuat perintah baru (ai, update --paksa)
+pty:kataperla bogus	bantuan (dicetak saat perintah tak dikenal) memuat perintah baru

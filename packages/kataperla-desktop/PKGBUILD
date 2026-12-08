@@ -1,14 +1,14 @@
 # Maintainer: Kataperla <noreply@kataperla.invalid>
 # Meta-paket desktop: KDE Plasma (Wayland) + bahasa ID/JP + aplikasi inti + default Kataperla.
 pkgname=kataperla-desktop
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc="Desktop Kataperla OS: KDE Plasma, input Jepang (Mozc), font, audio, jaringan, snapshot"
+pkgdesc="Desktop Kataperla OS: KDE Plasma, input Jepang, kantor, konten/LIVE, dev, akses jarak jauh, snapshot"
 arch=('any')
 url="https://github.com/tonyomc369/kataperla-os"
 license=('MIT')
 depends=(
-  kataperla-cli kataperla-theme
+  kataperla-cli kataperla-theme kataperla-rust
   # Plasma + aplikasi inti
   plasma-meta sddm konsole dolphin ark kate spectacle gwenview okular filelight partitionmanager
   plasma-systemmonitor kdeconnect xdg-desktop-portal-kde
@@ -23,6 +23,15 @@ depends=(
   # Aplikasi & utilitas
   firefox flatpak pacman-contrib man-db man-pages bash-completion git curl wget rsync
   zip unzip p7zip ffmpeg yt-dlp mediainfo restic rclone just uv python-pip
+  otf-cormorant
+  # Kantor & kuliah: dokumen, cetak, pindai
+  libreoffice-fresh libreoffice-fresh-ja cups print-manager sane skanlite
+  # Konten & LIVE (Amelia): OBS + kamera virtual (capture card UVC jalan tanpa driver), foto
+  obs-studio v4l2loopback-dkms v4l2loopback-utils dkms gimp krita
+  # Kerja AI & pengembangan: agen, container, GitHub, Node (vendor bridge)
+  tmux nodejs npm github-cli podman distrobox docker
+  # Akses jarak jauh & berbagi berkas (MacBook/HP), firewall
+  openssh krdp localsend firewalld plasma-firewall
 )
 install=kataperla-desktop.install
 source=('kdeglobals' 'kcm-about-distrorc' 'konsolerc' 'kataperla-im.sh' 'sddm-kataperla.conf' 'snapper-root.conf')

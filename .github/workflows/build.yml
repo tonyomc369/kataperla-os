@@ -6,7 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "17 3 * * 1"   # tiap Senin: pastikan masih cocok dengan Arch terbaru
+    - cron: "17 3 * * *"   # tiap hari: uji Arch terbaru → status.json untuk gerbang `kataperla update`
 
 permissions:
   contents: read
@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+      - run: rustup toolchain install stable --profile minimal -c clippy,rustfmt && rustup default stable
       - run: bash tests/static.sh
 
   packages:
@@ -37,6 +38,12 @@ jobs:
         run: |
           pacman -U --noconfirm out/repo/kataperla-cli-*.pkg.tar.zst out/repo/kataperla-theme-*.pkg.tar.zst
           bash tests/cli.sh
+      - name: Paritas CLI Rust vs skrip bash v0.1 (metode rust-anything)
+        run: bash tests/parity.sh
+      - name: Spesifikasi perintah baru (ai, gerbang update)
+        run: bash tests/spec.sh
+      - name: Ukuran biner
+        run: ls -l /usr/bin/kataperla && file /usr/bin/kataperla || true
       - uses: actions/upload-artifact@v4
         with:
           name: repo
@@ -111,6 +118,10 @@ jobs:
           gh release view repo >/dev/null 2>&1 || gh release create repo --title "Repo pacman [kataperla]" \
             --notes "Server = https://github.com/${{ github.repository }}/releases/download/repo" --latest=false
           gh release upload repo out/repo/* --clobber
+          d=$(date -u +%F)
+          printf '{"ok": true, "tested": "%s", "last_ok": "%s", "run": "%s"}\n' "$d" "$d" \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > status.json
+          gh release upload repo status.json --clobber
       - name: Terbitkan ISO (rilis "iso-latest")
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -118,3 +129,20 @@ jobs:
           gh release view iso-latest >/dev/null 2>&1 || gh release create iso-latest --title "Kataperla OS — ISO terbaru" \
             --notes "Live ISO + pemasang. Lulus uji instal dan boot otomatis di CI." --prerelease
           gh release upload iso-latest out/iso/* --clobber
+
+  # Uji harian terhadap Arch terbaru GAGAL → tandai status.json agar `kataperla update` menahan update.
+  status-gagal:
+    if: failure() && github.event_name == 'schedule'
+    needs: [static, packages, install-test, iso]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tulis status.json ok=false (tanggal lulus terakhir dipertahankan)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          last=$(gh release download repo -p status.json -O - 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("last_ok","?"))' || echo "?")
+          printf '{"ok": false, "tested": "%s", "last_ok": "%s", "run": "%s"}\n' "$(date -u +%F)" "$last" \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > status.json
+          gh release upload repo status.json --clobber

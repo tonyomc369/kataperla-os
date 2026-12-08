@@ -1,0 +1,27 @@
+[package]
+name = "kataperla"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Pintu perintah Kataperla OS: info, doctor, update teruji, snapshot, tuning hardware, AI lokal, tema"
+license = "MIT"
+repository = "https://github.com/tonyomc369/kataperla-os"
+publish = false
+
+# Tanpa dependensi eksternal: build offline, rantai pasokan kecil, biner kecil.
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

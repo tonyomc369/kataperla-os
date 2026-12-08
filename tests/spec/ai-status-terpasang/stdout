@@ -1,0 +1,7 @@
+Mesin AI aktif: ollama
+API untuk Hermes: http://127.0.0.1:11434/v1
+Embedding (RAG/memori): Ollama http://127.0.0.1:11434/v1 (bge-m3)
+
+  ollama   terpasang  model kecil, embedding, cadangan
+  strata   belum      model MoE besar (expert di RAM)
+  basalt   belum      tercepat di RTX 50 (Blackwell)

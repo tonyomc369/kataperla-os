@@ -1,0 +1,11 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+# Opsional (game hanya selingan): pacman -S kataperla-game
+pkgname=kataperla-game
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Game di Kataperla OS: Steam + Proton, GameMode, MangoHud, gamescope (NVIDIA 32-bit)"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('MIT')
+depends=(steam gamemode lib32-gamemode mangohud lib32-mangohud gamescope lib32-nvidia-utils
+         lib32-vulkan-icd-loader lib32-pipewire)

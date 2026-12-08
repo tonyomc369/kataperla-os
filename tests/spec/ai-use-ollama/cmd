@@ -1,0 +1,1 @@
+KP_ROOT=$PWD/tests/spec/fixtures/root kataperla ai use ollama && cat /var/lib/kataperla/ai-engine /var/lib/kataperla/ai-url

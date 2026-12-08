@@ -17,6 +17,8 @@ KP_TZ="${KP_TZ:-Asia/Tokyo}"
 KP_LANG="${KP_LANG:-id_ID.UTF-8}"
 KP_KEYMAP="${KP_KEYMAP:-us}"
 KP_AI="${KP_AI:-0}"
+KP_GAME="${KP_GAME:-0}"          # 1 = Steam/Proton (kataperla-game)
+KP_HYPR="${KP_HYPR:-0}"          # 1 = sesi Hyprland opsional gaya Omarchy (kataperla-hyprland)
 KP_EXTRA_CMDLINE="${KP_EXTRA_CMDLINE:-}"
 LIVE_CONF=/usr/share/kataperla-iso/pacman.conf
 [ -f "$LIVE_CONF" ] || LIVE_CONF=/etc/pacman.conf
@@ -59,6 +61,8 @@ ask KP_TZ "Zona waktu" "Asia/Tokyo"
 [ -f "/usr/share/zoneinfo/$KP_TZ" ] || die "zona waktu tidak dikenal: $KP_TZ"
 ask KP_LANG "Bahasa sistem (id_ID.UTF-8 / en_US.UTF-8 / ja_JP.UTF-8)" "id_ID.UTF-8"
 ask KP_AI "Pasang paket AI lokal (Ollama + CUDA, ±5 GB)? 1=ya 0=tidak" "0"
+ask KP_GAME "Pasang Steam + Proton untuk game? 1=ya 0=tidak" "0"
+ask KP_HYPR "Tambah sesi Hyprland (gaya Omarchy, serba keyboard) di samping KDE? 1=ya 0=tidak" "0"
 
 if [ "$KP_UNATTENDED" != 1 ]; then
   echo; lsblk -o NAME,SIZE,MODEL,FSTYPE,MOUNTPOINTS "$KP_DISK"
@@ -107,6 +111,8 @@ PKGS=(base base-devel linux linux-headers linux-firmware amd-ucode
       mkinitcpio pipewire-jack qt6-multimedia-ffmpeg noto-fonts noto-fonts-emoji
       tesseract-data-eng tesseract-data-ind tesseract-data-jpn)
 [ "$KP_AI" = 1 ] && PKGS+=(kataperla-ai)
+[ "$KP_GAME" = 1 ] && PKGS+=(kataperla-game)
+[ "$KP_HYPR" = 1 ] && PKGS+=(kataperla-hyprland)
 say "Pasang ${#PKGS[@]} paket inti (dan dependensinya)"
 pacstrap -C "$KP_PACMAN_CONF" -K "$MNT" "${PKGS[@]}"
 
@@ -181,9 +187,14 @@ grub-mkconfig -o /boot/grub/grub.cfg
 useradd -m -G wheel -s /bin/bash "$KP_USER"
 echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
 chmod 440 /etc/sudoers.d/10-wheel
+# Shell interaktif dengan alat Rust (eza, zoxide, starship); matikan: KATAPERLA_RUST=0
+printf '\n[ -r /usr/share/kataperla/bashrc ] && . /usr/share/kataperla/bashrc\n' >> "/home/$KP_USER/.bashrc"
+# Firewall aktif: izinkan KDE Connect dan LocalSend (berbagi berkas HP/MacBook); SSH tetap mati sampai diaktifkan.
+firewall-offline-cmd --zone=public --add-service=kdeconnect
+firewall-offline-cmd --zone=public --add-port=53317/tcp --add-port=53317/udp
 systemctl enable NetworkManager sddm bluetooth power-profiles-daemon fstrim.timer \
   snapper-timeline.timer snapper-cleanup.timer grub-btrfsd kataperla-tune \
-  nvidia-suspend nvidia-hibernate nvidia-resume
+  nvidia-suspend nvidia-hibernate nvidia-resume firewalld cups.socket
 CHROOT
 
 if [ -n "$KP_PASSWORD" ]; then

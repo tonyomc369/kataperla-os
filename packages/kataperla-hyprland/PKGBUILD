@@ -1,0 +1,12 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+# Opsional: sesi Hyprland gaya Omarchy (serba keyboard) di samping KDE Plasma bawaan.
+# Muncul sebagai sesi "Hyprland" di layar login. Tema/konfigurasi Kataperla menyusul (v0.3).
+pkgname=kataperla-hyprland
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Sesi Hyprland opsional Kataperla OS (gaya Omarchy): tiling, keyboard-first"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('MIT')
+depends=(kataperla-theme hyprland hyprlock hypridle hyprpaper xdg-desktop-portal-hyprland
+         waybar fuzzel mako alacritty grim slurp wl-clipboard brightnessctl polkit-kde-agent)

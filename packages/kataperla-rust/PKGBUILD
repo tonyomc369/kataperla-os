@@ -1,0 +1,27 @@
+# Maintainer: Kataperla <noreply@kataperla.invalid>
+# Meta-paket "Rust dominan": alat harian versi Rust dari repo resmi Arch, plus scheduler sched_ext.
+# GNU coreutils dan sudo tetap ada (skrip sistem bergantung padanya); versi Rust dipasang berdampingan.
+pkgname=kataperla-rust
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Alat Rust Kataperla OS: ripgrep, fd, bat, eza, zoxide, starship, fish, helix, zellij, alacritty, uutils, sudo-rs, sched_ext"
+arch=('any')
+url="https://github.com/tonyomc369/kataperla-os"
+license=('MIT')
+depends=(
+  # Pengganti alat klasik (cari, lihat, daftar, pindah folder, prompt)
+  ripgrep fd bat eza zoxide starship sd git-delta dust procs bottom tealdeer hyperfine tokei
+  # Shell, editor, multiplexer, terminal, berkas
+  fish nushell helix zellij alacritty yazi gitui atuin
+  # Sistem: coreutils & sudo versi Rust (berdampingan, perintah uu-* dan sudo-rs), scheduler sched_ext
+  uutils-coreutils sudo-rs scx-scheds
+  # Pengembangan Rust & Python bertenaga Rust
+  rustup rust-analyzer ruff typst
+)
+source=('bashrc' 'starship.toml')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+  install -Dm644 bashrc        "$pkgdir/usr/share/kataperla/bashrc"
+  install -Dm644 starship.toml "$pkgdir/usr/share/kataperla/starship.toml"
+}

@@ -1,0 +1,14 @@
+Kataperla OS @VERSION@ — Practice makes pearls.
+
+  kataperla info                 ringkasan mesin
+  kataperla doctor [--ci]        cek kesehatan sistem
+  kataperla update [--paksa]     snapshot, lalu perbarui semua (hanya bila Arch terbaru lulus uji)
+  kataperla snapshot [catatan]   buat snapshot btrfs sekarang
+  kataperla rollback             daftar snapshot + cara kembali
+  kataperla rollback restore N   kembalikan berkas sistem ke snapshot N
+  kataperla tune                 status profil hardware
+  kataperla tune standar|senyap|tempa
+  kataperla ai                   mesin AI lokal + alamat API untuk Hermes
+  kataperla ai use ollama|strata|basalt
+  kataperla theme night|day      tema Onyx Night / Bone Day
+  kataperla version

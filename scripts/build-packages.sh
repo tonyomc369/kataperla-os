@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$(realpath -m "${1:-out/repo}")"
-pacman -Syu --noconfirm --needed base-devel python librsvg >/dev/null
+pacman -Syu --noconfirm --needed base-devel python librsvg rust >/dev/null
 id builder >/dev/null 2>&1 || useradd -m builder
 mkdir -p "$OUT"
 work=$(mktemp -d); cp -a packages/. "$work/"; chown -R builder "$work" "$OUT"
