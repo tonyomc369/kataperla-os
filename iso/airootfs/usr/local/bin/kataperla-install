@@ -110,8 +110,17 @@ PKGS=(base base-devel linux linux-headers linux-firmware amd-ucode
 say "Pasang ${#PKGS[@]} paket inti (dan dependensinya)"
 pacstrap -C "$KP_PACMAN_CONF" -K "$MNT" "${PKGS[@]}"
 
-say "fstab"
-genfstab -U "$MNT" >> "$MNT/etc/fstab"
+say "fstab (UUID, ditulis sendiri: genfstab bisa memakai jalur perangkat dan swap milik host)"
+UUID_ROOT=$(blkid -p -s UUID -o value "$ROOT"); UUID_ESP=$(blkid -p -s UUID -o value "$ESP")
+[ -n "$UUID_ROOT" ] && [ -n "$UUID_ESP" ] || die "UUID partisi tidak terbaca"
+{
+  echo "# Kataperla OS — dibuat oleh kataperla-install"
+  for m in "@:/" "@home:/home" "@snapshots:/.snapshots" "@var_log:/var/log" "@var_cache_pacman:/var/cache/pacman/pkg"; do
+    printf 'UUID=%s  %-24s btrfs  %s,subvol=/%s  0 0\n' "$UUID_ROOT" "${m#*:}" "$OPTS" "${m%%:*}"
+  done
+  printf 'UUID=%s  %-24s vfat   umask=0077  0 2\n' "$UUID_ESP" /efi
+} > "$MNT/etc/fstab"
+cat "$MNT/etc/fstab"
 
 # ------------------------------------------------------------------ konfigurasi
 say "pacman.conf sistem: multilib + repo [kataperla]"

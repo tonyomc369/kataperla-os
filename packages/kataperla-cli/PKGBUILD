@@ -1,7 +1,7 @@
 # Maintainer: Kataperla <noreply@kataperla.invalid>
 pkgname=kataperla-cli
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Pintu perintah Kataperla OS: info, doctor, update aman, snapshot, tuning hardware, tema"
 arch=('any')
 url="https://github.com/tonyomc369/kataperla-os"

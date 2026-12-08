@@ -170,9 +170,14 @@ tune_apply() {
   . "$f"
   say "${B}Profil $p${R}"
 
+  local ppd_done=0
   if [ -n "$PPD" ] && have powerprofilesctl; then
-    powerprofilesctl set "$PPD" && ok "power-profiles: $PPD" || warn "power-profiles gagal"
-  elif [ -n "$EPP" ] && ls /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference >/dev/null 2>&1; then
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      if powerprofilesctl set "$PPD" 2>/dev/null; then ok "power-profiles: $PPD"; ppd_done=1; break; fi
+      sleep 1
+    done
+  fi
+  if [ $ppd_done = 0 ] && [ -n "$EPP" ] && ls /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference >/dev/null 2>&1; then
     for e in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo "$EPP" > "$e" 2>/dev/null; done
     ok "EPP CPU: $EPP"
   fi
