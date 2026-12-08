@@ -189,4 +189,10 @@ arch-chroot "$MNT" snapper --no-dbus -c root create --description "instal bersih
 
 sync
 say "Selesai. Lepas USB lalu reboot. Setelah masuk: kataperla doctor"
-[ "${KP_NO_UMOUNT:-0}" = 1 ] || umount -R "$MNT"
+if [ "${KP_NO_UMOUNT:-0}" != 1 ]; then
+  # Matikan proses sisa (gpg-agent dari keyring pacstrap, dsb.) supaya disk bisa dilepas.
+  arch-chroot "$MNT" gpgconf --homedir /etc/pacman.d/gnupg --kill all 2>/dev/null || true
+  command -v fuser >/dev/null && fuser -km "$MNT" 2>/dev/null || true
+  sleep 1
+  umount -R "$MNT" || { sleep 3; umount -R "$MNT"; } || { echo "umount biasa gagal; pakai lazy umount"; umount -R -l "$MNT"; }
+fi

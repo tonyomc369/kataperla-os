@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="$(realpath "$1")"; IMG="$(realpath -m "$2")"
-pacman -Syu --noconfirm --needed arch-install-scripts gptfdisk dosfstools btrfs-progs parted >/dev/null
+pacman -Syu --noconfirm --needed arch-install-scripts gptfdisk dosfstools btrfs-progs parted psmisc >/dev/null
 grep -q '^\[multilib\]' /etc/pacman.conf || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
 conf=$(mktemp); cp /etc/pacman.conf "$conf"
 printf '\n[kataperla]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" >> "$conf"
