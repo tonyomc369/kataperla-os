@@ -8,8 +8,8 @@ shellcheck -S warning tests/parity/kataperla.sh iso/airootfs/usr/local/bin/katap
   packages/kataperla-cli/kataperla.bash-completion packages/kataperla-rust/bashrc || err shellcheck
 # Rust: format, clippy tanpa peringatan, uji unit, tanpa unsafe (gerbang gaya rust-anything)
 if command -v cargo >/dev/null; then
-  (cd packages/kataperla-cli && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked) || err "rust (fmt/clippy/test)"
-  if grep -rn 'unsafe' packages/kataperla-cli/src | grep -v 'forbid' ; then err "ada unsafe di CLI Rust"; fi
+  (cd packages/kataperla-cli/crate && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked) || err "rust (fmt/clippy/test)"
+  if grep -rn 'unsafe' packages/kataperla-cli/crate/src | grep -v 'forbid' ; then err "ada unsafe di CLI Rust"; fi
 else err "butuh cargo"; fi
 for f in packages/*/PKGBUILD; do bash -n "$f" || err "sintaks $f"; done
 python3 packages/kataperla-theme/gen_theme.py --out "$(mktemp -d)" || err "tema/kontras"

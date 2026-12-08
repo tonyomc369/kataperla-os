@@ -1,5 +1,6 @@
 # Maintainer: Kataperla <noreply@kataperla.invalid>
 # CLI `kataperla` ditulis dalam Rust (tanpa dependensi crate; build offline).
+# Kode Rust di crate/: folder src/ di samping PKGBUILD akan dihapus makepkg ($srcdir = $startdir/src).
 pkgname=kataperla-cli
 pkgver=0.2.0
 pkgrel=1
@@ -28,13 +29,13 @@ source=('kataperla.bash-completion' 'kataperla-tune.service' 'tune.conf' 'update
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 build() {
-  cd "$startdir"
+  cd "$startdir/crate"
   KATAPERLA_VERSION="$pkgver-$pkgrel" cargo build --release --locked --offline \
     --target-dir "$srcdir/target"
 }
 
 check() {
-  cd "$startdir"
+  cd "$startdir/crate"
   cargo test --release --locked --offline --target-dir "$srcdir/target"
 }
 
